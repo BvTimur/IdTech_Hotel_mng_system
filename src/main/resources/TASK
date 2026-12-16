@@ -1,0 +1,356 @@
+# Hotel Room Management System
+
+Build a Spring Boot REST API for managing hotel room bookings and daily hotel operations.
+
+The application should allow users to book rooms, assign customers to rooms, cancel bookings, mark rooms for maintenance, and manage lost-and-found reports.
+
+## Functional Requirements
+
+ROOMS table must be filled data with mock.
+BOOKINGS table will be filled with real data
+
+### 1. Book a Room
+
+The system must allow users to book an available hotel room.
+
+Booking information should include:
+
+- Customer first name
+- Customer last name
+- Customer email
+- Customer phone number
+- Room ID
+- Check-in date
+- Check-out date
+- Number of guests
+
+Available booking statuses:
+
+```text
+BOOKED
+CHECKED_IN
+CHECKED_OUT
+CANCELLED
+```
+
+Business rules:
+
+- The selected room must exist.
+- The room must have `AVAILABLE` status.
+- The number of guests must not exceed the room capacity.
+- Check-in date must be before check-out date.
+- Check-in date cannot be in the past.
+- The booking status should be set to `BOOKED` by default.
+- If the booking cannot be created, return an appropriate error response.
+
+Endpoint:
+
+```http
+POST /api/bookings
+```
+
+Example request:
+
+```json
+{
+"customerFirstName": "John",
+"customerLastName": "Smith",
+"customerEmail": "john@example.com",
+"customerPhone": "+994501234567",
+"roomId": 10,
+"checkInDate": "2026-12-20",
+"checkOutDate": "2026-12-25",
+"numberOfGuests": 2
+}
+```
+
+Validations must be passed successfully, capacity, availability and etc.
+
+### 2. Get Booking by ID
+
+The system must allow users to retrieve a booking by its ID.
+
+```http
+GET /api/bookings/{id}
+```
+
+If the booking does not exist, return HTTP status `404 NOT FOUND`.
+
+### 3. Get All Bookings
+
+The system must provide an endpoint for retrieving all bookings.
+
+```http
+GET /api/bookings
+```
+
+The endpoint should return all bookings stored in the database.
+
+### 4. Cancel a Booking
+
+The system must allow users to cancel an existing booking.
+
+```http
+PATCH /api/bookings/{id}/cancel
+```
+
+Business rules:
+
+- The booking must exist.
+- A booking with `CANCELLED` status cannot be cancelled again.
+- A booking with `CHECKED_OUT` status cannot be cancelled.
+- The booking status should be changed to `CANCELLED`.
+- The room should become available again if it is not under maintenance and has no other active booking for the relevant period.
+
+### 5. Assign Customer to a Room (Check-in)
+
+The system must allow users to check in a customer who has an existing booking.
+
+```http
+PATCH /api/bookings/{id}/check-in
+```
+
+Business rules:
+
+- The booking must exist.
+- The booking status must be `BOOKED`.
+- The customer can only check in on or after the check-in date.
+- The room must not be under maintenance.
+- After successful check-in, booking status should become `CHECKED_IN` and room status should become `OCCUPIED`.
+
+### 6. Check-out Customer
+
+The system must allow users to check out a customer from a room.
+
+```http
+PATCH /api/bookings/{id}/check-out
+```
+
+Business rules:
+
+- The booking must exist.
+- The booking status must be `CHECKED_IN`.
+- After successful check-out, booking status should become `CHECKED_OUT`.
+- The room should become `AVAILABLE` unless it is under maintenance.
+
+### 7. Mark Room for Maintenance
+
+The system must allow users to mark a room as unavailable due to maintenance.
+
+```http
+PATCH /api/rooms/{id}/maintenance
+```
+
+Available room statuses:
+
+```text
+AVAILABLE
+OCCUPIED
+MAINTENANCE
+```
+
+Business rules:
+
+- The room must exist.
+- An occupied room cannot be marked for maintenance.
+- After successful maintenance assignment, room status should become `MAINTENANCE`.
+- A room under maintenance cannot be booked.
+- The room must be manually marked as available after maintenance is completed.
+
+### 8. Complete Room Maintenance
+
+The system must allow users to mark a room as available after maintenance is completed.
+
+```http
+PATCH /api/rooms/{id}/available
+```
+
+Business rules:
+
+- The room must exist.
+- Only a room with `MAINTENANCE` status can be marked as available.
+- After successful operation, room status should become `AVAILABLE`.
+
+
+
+### 9. Filter Bookings
+
+The system should allow users to filter bookings using different criteria.
+
+Possible filters:
+
+- Customer email
+- Customer first name
+- Customer last name
+- Room ID
+- Booking status
+- Check-in date
+- Check-out date
+
+Examples:
+
+```http
+GET /api/bookings?status=BOOKED
+```
+
+```http
+GET /api/bookings?customerEmail=john@example.com
+```
+
+```http
+GET /api/bookings?roomId=10
+```
+
+```http
+GET /api/bookings?checkInDate=2026-12-20
+```
+
+Multiple filters should be supported in the same request.
+
+Example:
+
+```http
+GET /api/bookings?status=BOOKED&roomId=10&customerEmail=john@example.com
+```
+
+The filtering logic must be implemented using the Java Stream API.
+
+You should use Stream operations such as:
+
+```java
+filter()
+collect()
+```
+
+or justom JPA methods
+
+### 10. Global Error Handling
+
+The application must have centralized exception handling.
+
+Create a global exception handler using:
+
+```java
+@RestControllerAdvice
+```
+
+The handler should process at least:
+
+- Booking not found
+- Room not found
+- Room not available
+- Duplicate or overlapping booking
+- Invalid booking information
+- Lost-and-found report not found
+- Invalid status transition
+- Unexpected server errors
+
+Create custom exceptions where appropriate.
+
+Example error response:
+
+```json
+{
+"error": "ROOM_NOT_AVAILABLE",
+"message": "Room with id 10 is not available"
+}
+```
+
+
+## Expected API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/bookings` | Book a room |
+| GET | `/api/bookings/{id}` | Get booking by ID |
+| GET | `/api/bookings` | Get all bookings |
+| PATCH | `/api/bookings/{id}/cancel` | Cancel booking |
+| PATCH | `/api/bookings/{id}/check-in` | Assign customer to room |
+| PATCH | `/api/bookings/{id}/check-out` | Check out customer |
+| PATCH | `/api/rooms/{id}/maintenance` | Mark room for maintenance |
+| PATCH | `/api/rooms/{id}/available` | Complete maintenance |
+| POST | `/api/lost-and-found` | Create lost-and-found report |
+| GET | `/api/lost-and-found/{id}` | Get report by ID |
+| GET | `/api/lost-and-found` | Get all reports |
+| PATCH | `/api/lost-and-found/{id}/status` | Update report status |
+
+Filtering:
+
+```http
+GET /api/bookings?status=BOOKED
+GET /api/bookings?customerEmail=john@example.com
+GET /api/bookings?roomId=10
+GET /api/bookings?checkInDate=2026-12-20
+GET /api/bookings?status=BOOKED&roomId=10
+```
+
+
+Additional:
+
+Report Lost and Found Items
+
+The system must allow hotel staff to report items found in hotel rooms.
+
+Lost-and-found information should include:
+
+- Room ID
+- Item name
+- Item description
+- Found date
+- Found by (employee name)
+- Status
+
+Available lost-and-found statuses:
+
+```text
+FOUND
+CLAIMED
+DISCARDED
+```
+
+Business rules:
+
+- The room must exist.
+- Item name is required.
+- Found date cannot be in the future.
+- Status should be set to `FOUND` by default.
+- The status can be changed to `CLAIMED` when the owner collects the item.
+- The status can be changed to `DISCARDED` when the item is disposed of.
+
+Endpoints:
+
+Create a lost-and-found report:
+
+```http
+POST /api/lost-and-found
+```
+
+Get a report by ID:
+
+```http
+GET /api/lost-and-found/{id}
+```
+
+Get all lost-and-found reports:
+
+```http
+GET /api/lost-and-found
+```
+
+Update report status:
+
+```http
+PATCH /api/lost-and-found/{id}/status
+```
+
+Example request:
+
+```json
+{
+"roomId": 10,
+"itemName": "Black Wallet",
+"description": "Black leather wallet found near the bed",
+"foundDate": "2026-12-20",
+"foundBy": "Michael Brown"
+}
+```

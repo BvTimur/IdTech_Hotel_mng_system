@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: create table bookings
+      author: Timur Balmaqambetov
+      changes:
+        - createTable:
+            tableName: bookings
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: varchar
+                  constraints:
+                    nullable: false
+              - column:
+                  name: lastName
+                  type: varchar
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phoneNumber
+                  type: varchar
+                  constraints:
+                    nullable: false
+              - column:
+                  name: roomd_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: check_in_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: check_out_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: guest_number
+                  type: int
+                  constraints:
+                    nullable: false
+
+
+
+          remarks: created Booking table
+

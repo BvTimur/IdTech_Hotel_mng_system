@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: create table rooms
+      author: Timur Balmaqambetov
+      changes:
+        - createTable:
+            tableName: rooms
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: room_status
+                  type: varchar
+                  constraints:
+                    nullable: false
+
+
+
+
+
+
+          remarks: created rooms
+

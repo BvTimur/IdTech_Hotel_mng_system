@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:4334/idTech_hotel_mng
+    username: postgres
+    password: Letm3!n
+
+  application:
+    name: Hotel_room_mng_Idtech
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+      change-log: classpath:liquibase/changelog-master.yml
+
+server:
+  port: 7777
