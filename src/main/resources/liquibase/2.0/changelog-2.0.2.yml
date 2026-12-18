@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: modify name for phoneNumber - column.
+      author: Timur Balmaqambetov
+      changes:
+        - renameColumn:
+            tableName: bookings
+            oldColumnName: phoneNumber
+            newColumnName: phone_number
+            columnDataType: varchar
+
+
+
+
+
+
+          remarks: altered table "bookings" -renamed from "phoneNumber" , to "phone_number"

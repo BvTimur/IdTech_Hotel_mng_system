@@ -9,7 +9,7 @@ The application should allow users to book rooms, assign customers to rooms, can
 ROOMS table must be filled data with mock.
 BOOKINGS table will be filled with real data
 
-### 1. Book a Room
+### 1. Book a Room++
 
 The system must allow users to book an available hotel room.
 
@@ -63,35 +63,35 @@ Example request:
 "numberOfGuests": 2
 }
 ```
+///NEED TO CHANGE RoomStatus, when CheckIn!!! - Completed
+*************************************************
+Validations must be passed successfully, capacity, availability and etc.--so so
 
-Validations must be passed successfully, capacity, availability and etc.
-
-### 2. Get Booking by ID
-
+### 2. Get Booking by ID++
 The system must allow users to retrieve a booking by its ID.
 
 ```http
-GET /api/bookings/{id}
+GET /api/bookings/{id}++
 ```
 
 If the booking does not exist, return HTTP status `404 NOT FOUND`.
 
-### 3. Get All Bookings
+### 3. Get All Bookings++
 
 The system must provide an endpoint for retrieving all bookings.
 
 ```http
-GET /api/bookings
+GET /api/bookings++
 ```
 
 The endpoint should return all bookings stored in the database.
 
-### 4. Cancel a Booking
+### 4. Cancel a Booking++
 
 The system must allow users to cancel an existing booking.
 
 ```http
-PATCH /api/bookings/{id}/cancel
+PATCH /api/bookings/{id}/cancel++
 ```
 
 Business rules:
@@ -102,12 +102,12 @@ Business rules:
 - The booking status should be changed to `CANCELLED`.
 - The room should become available again if it is not under maintenance and has no other active booking for the relevant period.
 
-### 5. Assign Customer to a Room (Check-in)
+### 5. Assign Customer to a Room (Check-in)++
 
 The system must allow users to check in a customer who has an existing booking.
 
 ```http
-PATCH /api/bookings/{id}/check-in
+PATCH /api/bookings/{id}/check-in++
 ```
 
 Business rules:
@@ -133,7 +133,7 @@ Business rules:
 - After successful check-out, booking status should become `CHECKED_OUT`.
 - The room should become `AVAILABLE` unless it is under maintenance.
 
-### 7. Mark Room for Maintenance
+### 7. Mark Room for Maintenance++
 
 The system must allow users to mark a room as unavailable due to maintenance.
 
@@ -157,7 +157,7 @@ Business rules:
 - A room under maintenance cannot be booked.
 - The room must be manually marked as available after maintenance is completed.
 
-### 8. Complete Room Maintenance
+### 8. Complete Room Maintenance++
 
 The system must allow users to mark a room as available after maintenance is completed.
 
@@ -173,8 +173,8 @@ Business rules:
 
 
 
-### 9. Filter Bookings
-
+### 9. Filter Bookings++
+///added (@GetMapping("/filters") , to avoid collision of url mappings.
 The system should allow users to filter bookings using different criteria.
 
 Possible filters:
@@ -224,7 +224,7 @@ collect()
 
 or justom JPA methods
 
-### 10. Global Error Handling
+### 10. Global Error Handling++
 
 The application must have centralized exception handling.
 
@@ -236,14 +236,14 @@ Create a global exception handler using:
 
 The handler should process at least:
 
-- Booking not found
-- Room not found
-- Room not available
-- Duplicate or overlapping booking
-- Invalid booking information
-- Lost-and-found report not found
-- Invalid status transition
-- Unexpected server errors
+- Booking not found+
+- Room not found+
+- Room not available+
+- Duplicate or overlapping booking++ REQUIRED TO CHECK DATES?
+- Invalid booking information --? LIKE WHAT? EXAMPLE
+- Lost-and-found report not found?
+- Invalid status transition?
+- Unexpected server errors+
 
 Create custom exceptions where appropriate.
 
@@ -269,11 +269,13 @@ Example error response:
 | PATCH | `/api/bookings/{id}/check-out` | Check out customer |
 | PATCH | `/api/rooms/{id}/maintenance` | Mark room for maintenance |
 | PATCH | `/api/rooms/{id}/available` | Complete maintenance |
+
+======
 | POST | `/api/lost-and-found` | Create lost-and-found report |
 | GET | `/api/lost-and-found/{id}` | Get report by ID |
 | GET | `/api/lost-and-found` | Get all reports |
 | PATCH | `/api/lost-and-found/{id}/status` | Update report status |
-
+======
 Filtering:
 
 ```http
@@ -322,25 +324,25 @@ Endpoints:
 Create a lost-and-found report:
 
 ```http
-POST /api/lost-and-found
+POST /api/lost-and-found++
 ```
 
 Get a report by ID:
 
 ```http
-GET /api/lost-and-found/{id}
+GET /api/lost-and-found/{id}++
 ```
 
 Get all lost-and-found reports:
 
 ```http
-GET /api/lost-and-found
+GET /api/lost-and-found++
 ```
 
 Update report status:
 
 ```http
-PATCH /api/lost-and-found/{id}/status
+PATCH /api/lost-and-found/{id}/status++
 ```
 
 Example request:

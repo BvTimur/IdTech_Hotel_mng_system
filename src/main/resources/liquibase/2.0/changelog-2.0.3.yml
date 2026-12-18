@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: modify name for roomId - column.
+      author: Timur Balmaqambetov
+      changes:
+        - renameColumn:
+            tableName: bookings
+            oldColumnName: roomd_id
+            newColumnName: room_id
+            columnDataType: varchar
+
+
+
+
+
+
+          remarks: altered table "bookings" -renamed from "roomd-id" , to "room_id"

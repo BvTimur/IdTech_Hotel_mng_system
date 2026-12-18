@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: modify name for LastName - column.
+      author: Timur Balmaqambetov
+      changes:
+        - renameColumn:
+            tableName: bookings
+            oldColumnName: lastName
+            newColumnName: last_name
+            columnDataType: varchar(255)
+
+
+
+
+
+
+          remarks: altered table "bookings" -renamed from "lastName", to "last_name"

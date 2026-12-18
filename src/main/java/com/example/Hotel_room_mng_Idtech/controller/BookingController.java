@@ -1,6 +1,7 @@
 package com.example.Hotel_room_mng_Idtech.controller;
 
 
+import com.example.Hotel_room_mng_Idtech.enums.BookingStatus;
 import com.example.Hotel_room_mng_Idtech.exception.BookingCancelException;
 import com.example.Hotel_room_mng_Idtech.exception.BookingNotFoundException;
 import com.example.Hotel_room_mng_Idtech.mapStruct.BookingMapstruct;
@@ -25,44 +26,46 @@ public class BookingController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.OK)
-    public Booking bookRoom(@RequestBody BookingDTO bookingDTO){
-           return  bookingService.bookRoom(bookingDTO);
+    public Booking bookRoom(@RequestBody BookingDTO bookingDTO) {
+        return bookingService.bookRoom(bookingDTO);
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Booking getBookingById(@PathVariable Long id)
-    {
-        if(bookingService.existsById(id)){
+    public Booking getBookingById(@PathVariable Long id) {
+        if (bookingService.existsById(id)) {
             return bookingService.findById(id);
         }
-        throw new BookingNotFoundException("Booking with ID - "+ id +"is not found.");
+        throw new BookingNotFoundException("Booking with ID - " + id + " is not found.");
     }
+
+    /// //////////////////////
+    /// /NEED TO FIND BETTER APPROACH TO **EXCEPTIONS** !
+    /// /////////////////////////
+
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<Booking> getBookings()
-    {
+    public List<Booking> getBookings() {
         return bookingService.findAll();
     }
 
     @PatchMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.OK)
-    public Booking cancelBooking(@PathVariable Long id)
-    {
-        if(bookingService.existsById(id))
-        {
+    public Booking cancelBooking(@PathVariable Long id) {
+        if (bookingService.existsById(id)) {
             return bookingService.cancelBooking(id);
         }
-        throw new BookingNotFoundException("Booking with ID - "+ id +"is not found.");
+        throw new BookingNotFoundException("Booking with ID - " + id + " is not found.");
     }
 
     @PatchMapping("/{id}/check-in")
-    public CustomerDetailsDTO checkInCustomerDetails(@PathVariable Long id)
-    {
-        if(bookingService.existsById(id))
-        {
+    public CustomerDetailsDTO checkInCustomerDetails(@PathVariable Long id) {
+        if (bookingService.existsById(id)) {
+
+            bookingService.approvedForCheckIn(id);
             Booking booking = bookingService.findById(id);
+
             return CustomerDetailsDTO.builder()
                     .firstName(booking.getFirstName())
                     .lastName(booking.getLastName())
@@ -70,27 +73,47 @@ public class BookingController {
                     .phoneNumber(booking.getPhoneNumber())
                     .build();
         }
-        throw new BookingNotFoundException("Booking with ID - "+ id +"is not found.");
+        throw new BookingNotFoundException("Booking with ID - " + id + "is not found.");
     }
 
 
+    /// /////////////////CONTROLLERS FILTERS////////////////////////////
+    /// ///////////////////////////////////////////////////////////////////
 
 
+    @GetMapping("/filters")
+    public List<Booking> getByFilters(@RequestParam(required = false) String firstName,
+                                      @RequestParam(required = false) String lastName,
+                                      @RequestParam(required = false) String email,
+                                      @RequestParam(required = false) String phoneNumber,
+                                      @RequestParam(required = false) Long roomId,
+                                      @RequestParam(required = false) String checkInDate,
+                                      @RequestParam(required = false) String checkOutDate,
+                                      @RequestParam(required = false) BookingStatus bookingStatus) {
 
+        List<Booking> filteredBookings =
+                bookingService.multipleFilters(
+                        firstName,
+                        lastName,
+                        email,
+                        phoneNumber,
+                        roomId,
+                        checkInDate,
+                        checkOutDate,
+                        bookingStatus
+                );
 
+        return filteredBookings;
 
-    @ExceptionHandler(BookingCancelException.class)
-    public String bookingCancelEffect(BookingCancelException ex)
-    {
-        return ex.getMessage();
+        /// Need testing
+        /// Testing completed - Result - positive
     }
-
-
-    @ExceptionHandler(BookingNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String bookingNotFound(BookingNotFoundException ex)
-    {
-        return ex.getMessage();
-    }
-
 }
+
+
+
+
+
+
+
+

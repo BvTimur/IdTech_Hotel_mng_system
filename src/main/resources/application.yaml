@@ -1,8 +1,11 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:4334/idTech_hotel_mng
+    url: jdbc:postgresql://localhost:5445/idTech_hotel_mng
     username: postgres
     password: Letm3!n
+  output:
+    ansi:
+      enabled: ALWAYS
 
   application:
     name: Hotel_room_mng_Idtech

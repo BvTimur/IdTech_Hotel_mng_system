@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-column-BookingStatus
+      author: Timur Balmaqambetov
+      changes:
+        - addColumn:
+            tableName: bookings
+            columns:
+              - column:
+                  name: booking_status
+                  type: varchar
+                  constraints:
+                    nullable: false
+
+
+
+
+          remarks: altered table "bookings" added column -[ booking_status]
+

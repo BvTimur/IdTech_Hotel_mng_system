@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-column- "item_reports'
+      author: Timur Balmaqambetov
+      changes:
+        - addColumn:
+            tableName: item_reports
+            columns:
+              - column:
+                  name: room_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+
+
+
+
+          remarks: altered table "item_reports" added column -[ room_id]
+

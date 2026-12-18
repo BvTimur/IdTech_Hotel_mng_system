@@ -10,4 +10,10 @@ public class HotelRoomMngIdtechApplication {
 		SpringApplication.run(HotelRoomMngIdtechApplication.class, args);
 	}
 
-}
+
+
+    /// DON'T FORGET TO CLEAN YOU USERNAME AND PASSWORD WHEN about to TURN IN!
+}///ExceptionHANDLER - should be in same package with controller or not?
+
+///To complete - Lost and found report
+///and its API!
