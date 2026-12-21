@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Data
 @Builder
-public class GeneralExceptionResponse {
+public class GeneralExceptionResponse  {
 
 
     private String message;

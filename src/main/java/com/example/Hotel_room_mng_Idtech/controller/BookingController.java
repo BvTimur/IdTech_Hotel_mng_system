@@ -10,6 +10,7 @@ import com.example.Hotel_room_mng_Idtech.requestDTO.BookingDTO;
 import com.example.Hotel_room_mng_Idtech.responseDTO.CustomerDetailsDTO;
 import com.example.Hotel_room_mng_Idtech.service.BookingService;
 import com.sun.source.tree.LambdaExpressionTree;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/bookings")
+@RequestMapping("/bookings")
 public class BookingController {
 
     private final BookingService bookingService;
@@ -26,54 +27,39 @@ public class BookingController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.OK)
-    public Booking bookRoom(@RequestBody BookingDTO bookingDTO) {
+    public BookingDTO bookRoom(@Valid @RequestBody BookingDTO bookingDTO) {
         return bookingService.bookRoom(bookingDTO);
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Booking getBookingById(@PathVariable Long id) {
-        if (bookingService.existsById(id)) {
-            return bookingService.findById(id);
-        }
-        throw new BookingNotFoundException("Booking with ID - " + id + " is not found.");
+    public BookingDTO getBookingById(@PathVariable Long id) {
+
+        return bookingService.findById(id);
     }
 
     /// //////////////////////
     /// /NEED TO FIND BETTER APPROACH TO **EXCEPTIONS** !
+    /// YOU JUST DID IT  :-*, :-P,xD,0_o ,o_0,(_!_),( y ),(. ) ( .)
     /// /////////////////////////
 
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<Booking> getBookings() {
+    public List<BookingDTO> getBookings() {
         return bookingService.findAll();
     }
 
     @PatchMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.OK)
-    public Booking cancelBooking(@PathVariable Long id) {
-        if (bookingService.existsById(id)) {
-            return bookingService.cancelBooking(id);
-        }
-        throw new BookingNotFoundException("Booking with ID - " + id + " is not found.");
-    }
+    public BookingDTO cancelBooking(@PathVariable Long id) {
+
+        return bookingService.cancelBooking(id);
+          }
 
     @PatchMapping("/{id}/check-in")
     public CustomerDetailsDTO checkInCustomerDetails(@PathVariable Long id) {
-        if (bookingService.existsById(id)) {
-
-            bookingService.approvedForCheckIn(id);
-            Booking booking = bookingService.findById(id);
-
-            return CustomerDetailsDTO.builder()
-                    .firstName(booking.getFirstName())
-                    .lastName(booking.getLastName())
-                    .email(booking.getEmail())
-                    .phoneNumber(booking.getPhoneNumber())
-                    .build();
-        }
-        throw new BookingNotFoundException("Booking with ID - " + id + "is not found.");
+       return bookingService.checkInProcedure(id);
     }
 
 
@@ -82,7 +68,7 @@ public class BookingController {
 
 
     @GetMapping("/filters")
-    public List<Booking> getByFilters(@RequestParam(required = false) String firstName,
+    public List<BookingDTO> getByFilters(@RequestParam(required = false) String firstName,
                                       @RequestParam(required = false) String lastName,
                                       @RequestParam(required = false) String email,
                                       @RequestParam(required = false) String phoneNumber,
@@ -91,7 +77,7 @@ public class BookingController {
                                       @RequestParam(required = false) String checkOutDate,
                                       @RequestParam(required = false) BookingStatus bookingStatus) {
 
-        List<Booking> filteredBookings =
+        List<BookingDTO> filteredBookings =
                 bookingService.multipleFilters(
                         firstName,
                         lastName,

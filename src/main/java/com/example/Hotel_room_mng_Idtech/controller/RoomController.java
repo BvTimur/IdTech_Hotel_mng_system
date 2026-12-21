@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/rooms")
+@RequestMapping("/rooms")
 @RequiredArgsConstructor
 public class RoomController {
 
@@ -24,13 +24,6 @@ public class RoomController {
        return roomService.markForMaintenance(id);
     }
 
-
-
-    @ExceptionHandler(RoomMaintenanceException.class)
-    public String notAbleToMaintenance(RoomMaintenanceException ex)
-    {
-        return ex.getMessage();
-    }
 
     @PatchMapping("/{id}/available")
     public RoomDTO activateAvailability(@PathVariable Long id)

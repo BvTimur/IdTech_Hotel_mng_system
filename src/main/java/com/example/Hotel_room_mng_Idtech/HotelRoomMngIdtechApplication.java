@@ -15,5 +15,9 @@ public class HotelRoomMngIdtechApplication {
     /// DON'T FORGET TO CLEAN YOU USERNAME AND PASSWORD WHEN about to TURN IN!
 }///ExceptionHANDLER - should be in same package with controller or not?
 
-///To complete - Lost and found report
-///and its API!
+///>>>>>>>> ++ Controller to return only DTO
+///>>>>>>>> ++ All business logic move to Service layer, controller to have only service layer method
+///>>>>>>>> ++ check validation requirements
+
+
+////>> -- to review Cancel method in service layer with teacher

@@ -11,7 +11,9 @@ import com.example.Hotel_room_mng_Idtech.model.Booking;
 import com.example.Hotel_room_mng_Idtech.model.Room;
 import com.example.Hotel_room_mng_Idtech.repository.BookingRepository;
 import com.example.Hotel_room_mng_Idtech.requestDTO.BookingDTO;
+import com.example.Hotel_room_mng_Idtech.responseDTO.CustomerDetailsDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,27 +31,30 @@ public class BookingService {
     private final BookingMapstruct bookingMapstruct;
     private final RoomService roomService;
     private final HotelDateTimeFormatter dateTimeFormatter;
+    private final EmailService emailService;
 
-    public Booking save(Booking booking)
+    public BookingDTO save(Booking booking)
     {
-
-
-        return bookingRepository.save(booking);
+        return bookingMapstruct.toDTO(bookingRepository.save(booking))   ;
     }
 
-    public List<Booking> findAll()
+    public List<BookingDTO> findAll()
     {
-        return bookingRepository.findAll();
+        return bookingRepository.findAll()
+                .stream()
+                .map(bookingMapstruct::toDTO)
+                .toList();
     }
 
-    public Booking findById(Long id)
+    public BookingDTO findById(Long id)
     {
         return bookingRepository.findById(id)
+                .map(bookingMapstruct::toDTO)
                 .orElseThrow(()->new RuntimeException("Booking ID not found"));
     }
 
     @Transactional
-    public Booking bookRoom(BookingDTO bookingDTO)
+    public BookingDTO bookRoom(BookingDTO bookingDTO)
     {
 
         /// get Booking object
@@ -57,7 +62,7 @@ public class BookingService {
 
         /// required for changing RoomStatus.
 
-        Room room = roomService.findById(booking.getRoomId());
+        Room room = roomService.getRoom(booking.getRoomId());
         room.setRoomStatus(RoomStatus.BOOKED);///Room has a booked status now.
         roomService.save(room);///TRANSACTION 1
 
@@ -66,58 +71,86 @@ public class BookingService {
         System.err.println("BookingDTO - " + bookingDTO.getFirstName());
         System.err.println("Booking After Mapstruct - "+ booking.getFirstName());
 
-//        booking.setId(booking1.getId());
-            return save(booking);///TRANSACTION 2
+
+
+
+          sendMail(booking);
+            return  save(booking);///TRANSACTION 2
+    }
+
+
+
+    public void sendMail(Booking booking){
+
+        String to = booking.getEmail();
+        String subject = "BOOKING RESULT.";
+        String message = "you have successfully booked a room.\n " +
+        bookingMapstruct.toDTO(booking).toString();
+
+        emailService.sendEmail(to,subject,message);
     }
     public boolean existsById(Long id)
     {
         return bookingRepository.existsById(id);
     }
 
-
-    public Booking cancelBooking(Long id)
+    @Transactional
+    public BookingDTO cancelBooking(Long id)
     {
 
+        if(existsById(id))
+        {
 
-        Booking booking =  findAll().stream()
-                .filter(x->x.getId()==id)
-                .filter(
-                        x->!x.getBookingStatus().equals(BookingStatus.CANCELLED)
-                &&    !x.getBookingStatus().equals(BookingStatus.CHECKED_OUT))
-                .findAny()
-                .orElseThrow(()->new BookingCancelException("Booking with ID "+id +" cannot be cancelled"))   ;
+            Booking booking =  bookingRepository.findById(id).get();
+            BookingStatus bookingStatus1 = booking.getBookingStatus();
+
+            if(bookingStatus1==BookingStatus.BOOKED)////Same Line       <<<<<<<<<<<<<<<<<<<<<<<<
+            {
+                booking.setBookingStatus(BookingStatus.CANCELLED);
+
+                Room room = roomService.getRoom(findById(id).getRoomId());
+                save(booking);///Transaction 1
+
+                room.setRoomStatus(RoomStatus.AVAILABLE);
+                roomService.save(room);///Transaction 2
+                return bookingMapstruct.toDTO(booking);
+            }
+        }
+
+        throw new BookingCancelException("Booking with ID "+id +" cannot be cancelled");
+    }
 
 
-        System.out.println(booking);
-        booking.setBookingStatus(BookingStatus.CANCELLED);
-        save(booking);///Transaction 1
-        Room room = roomService.findById(findById(id).getRoomId());
-        /// this line might be wierd.
-        System.out.println(booking);
 
-        System.out.println(room.getRoomStatus());
-        room.setRoomStatus(RoomStatus.AVAILABLE);
-        roomService.save(room);///Transaction 2
-        System.out.println(room.getRoomStatus());
-            return booking;
+    public CustomerDetailsDTO  checkInProcedure(Long id)
+    {    ///
+        if(existsById(id))
+        {
+            BookingDTO bookingDto = findById(id);
+
+                setCheckInStatus(id);/// right approach, to clean code.
+
+            return  CustomerDetailsDTO.builder()
+                    .firstName(bookingDto.getFirstName())
+                    .lastName(bookingDto.getLastName())
+                    .email(bookingDto.getEmail())
+                    .phoneNumber(bookingDto.getPhoneNumber())
+                    .build();
+        }
+            throw new BookingNotFoundException("Booking with ID - " + id + "is not found.");
+
     }
 
     @Transactional
-    public Booking approvedForCheckIn(Long id)
+    private Booking setCheckInStatus(Long id)/// changes status for CHECKED_IN.   <<<<<<<<<<<< Built In method.
     {
-        Booking booking= findAll().stream()
-                .filter(x->x.getId().equals(id))
-                .filter(x->x.getBookingStatus().equals(BookingStatus.BOOKED))
-                .filter(x->(roomService.findById(x.getRoomId()).getRoomStatus().equals(RoomStatus.BOOKED)
-                ||roomService.findById(x.getRoomId()).getRoomStatus().equals(RoomStatus.AVAILABLE)))/// what if number is not BOOKED, but available. to polish on release.
-                .findFirst().orElseThrow(()->new CheckinException("Check in is not possible."));
+        Booking booking = bookingRepository.findById(id).get();
 
+        Room room = roomService.checkInToRoom(booking.getRoomId());
+        room.setRoomStatus(RoomStatus.OCCUPIED);
+        roomService.save(room);///transaction 1
 
-
-        roomService.checkInToRoom(booking.getRoomId());///transaction 1
         booking.setBookingStatus(BookingStatus.CHECKED_IN);
-
-
         return bookingRepository.save(booking);///transaction 2
     }
 
@@ -232,7 +265,7 @@ public class BookingService {
 //
 
 /// /////THIS METHOD DOES ALL THE FILTERING///////
-    public List<Booking> multipleFilters(
+    public List<BookingDTO> multipleFilters(
                                          String firstName,
                                          String lastName,
                                          String email,
